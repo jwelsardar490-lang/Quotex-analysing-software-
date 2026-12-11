@@ -1,0 +1,6 @@
+{
+  "name": "RA DRACO X AI PRO",
+  "description": "Professional Black + Red Neon AI real-market trading analysis terminal, technical signal generator, and chart screenshot analyzer PWA powered by RA DRACO X AI PRO.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

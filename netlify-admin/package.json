@@ -1,0 +1,13 @@
+{
+  "name": "ra-draco-admin-netlify",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone RA DRACO ADMIN application and Netlify Functions backend connected to RA DRACO X AI PRO",
+  "scripts": {
+    "build": "echo \"Static admin frontend + zero-dependency Netlify Functions ready\""
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

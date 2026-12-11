@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060608" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>RA DRACO ADMIN — Secure Control Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #130305;
+      --bg-void: #060608;
+      --bg-panel: rgba(45, 5, 15, 0.56);
+      --border-red: rgba(255, 45, 75, 0.38);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --red-primary: #ef4444;
+      --red-deep: #dc2626;
+      --red-dark: #991b1b;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.25) 0%, rgba(127, 29, 29, 0.12) 38%, rgba(10, 2, 4, 0.72) 78%);
+    }
+
+    #bg-candles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.42;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+      letter-spacing: 0.04em;
+    }
+
+    .font-mono-tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Glassmorphism Cards */
+    .ra-glass {
+      background: linear-gradient(165deg, rgba(65, 8, 22, 0.5) 0%, rgba(24, 4, 10, 0.72) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-red);
+      box-shadow:
+        0 14px 40px -10px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 0 28px rgba(255, 20, 55, 0.12);
+      border-radius: 22px;
+    }
+
+    .ra-glass-subtle {
+      background: rgba(10, 4, 6, 0.62);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+    }
+
+    /* 3D Buttons */
+    .ra-btn-3d-red {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 50%, #991b1b 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 160, 160, 0.25);
+      box-shadow:
+        0 5px 0 #5c0c0c,
+        0 10px 22px -4px rgba(220, 38, 38, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 130ms ease, filter 130ms ease;
+      cursor: pointer;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+    }
+
+    .ra-btn-3d-red:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .ra-btn-3d-red:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        0 2px 0 #5c0c0c,
+        0 5px 12px -2px rgba(220, 38, 38, 0.45);
+    }
+
+    .ra-btn-3d-red:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .ra-btn-3d-dark {
+      background: linear-gradient(180deg, #27272e 0%, #16161b 65%, #0d0d11 100%);
+      color: #e4e4e7;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 4px 0 #050507,
+        0 8px 16px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 130ms ease, border-color 140ms ease, box-shadow 130ms ease;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 12px;
+    }
+
+    .ra-btn-3d-dark:hover:not(:disabled) {
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fff;
+    }
+
+    .ra-btn-3d-dark:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #050507, 0 4px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .ra-btn-3d-dark:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .ra-btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .ra-btn-danger {
+      background: rgba(153, 27, 27, 0.25);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .ra-btn-danger:hover {
+      background: rgba(220, 38, 38, 0.42);
+      color: #fff;
+    }
+
+    .ra-btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ra-btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.28);
+      color: #fff;
+    }
+
+    /* Form Controls */
+    .ra-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #d4d4d8;
+      margin-bottom: 6px;
+    }
+
+    .ra-input, .ra-select {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: rgba(10, 4, 6, 0.86);
+      border: 1px solid rgba(239, 68, 68, 0.34);
+      color: #fff;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .ra-input:focus, .ra-select:focus {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+    }
+
+    .ra-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .ra-input-wrap .ra-input {
+      padding-right: 44px;
+    }
+
+    .ra-eye-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #d4d4d8;
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ra-eye-btn:hover {
+      color: #fff;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .badge-active {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.42);
+    }
+
+    .badge-inactive {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+    }
+
+    .badge-expired, .badge-revoked {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .badge-neutral {
+      background: rgba(255, 255, 255, 0.07);
+      color: #d4d4d8;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Login Screen */
+    .auth-container {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 28px 24px;
+      animation: fadeUp 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .logo-ring {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      padding: 4px;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.8), rgba(127, 29, 29, 0.35));
+      box-shadow: 0 0 34px rgba(220, 38, 38, 0.4);
+    }
+
+    .logo-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 20px;
+      background: #060608;
+      display: block;
+    }
+
+    /* Admin Header & Layout */
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(16, 3, 6, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(239, 68, 68, 0.28);
+      padding: 10px 16px;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo-sm {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #060608;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      box-shadow: 0 0 14px rgba(220, 38, 38, 0.35);
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .session-pill {
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      color: #d4d4d8;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+      animation: pulseDot 2s infinite;
+    }
+
+    /* Navigation Tabs */
+    .admin-nav-wrap {
+      max-width: 1280px;
+      width: 100%;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .admin-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .admin-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      flex-shrink: 0;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 5, 8, 0.68);
+      color: #a1a1aa;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 150ms ease;
+    }
+
+    .nav-tab:hover {
+      color: #fff;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(180deg, rgba(220, 38, 38, 0.38) 0%, rgba(127, 29, 29, 0.5) 100%);
+      color: #fff;
+      border-color: rgba(239, 68, 68, 0.72);
+      box-shadow: 0 0 20px rgba(220, 38, 38, 0.28);
+    }
+
+    /* Main Content */
+    .main-container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 14px auto 40px;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .section-panel {
+      animation: fadeUp 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 60px;
+      height: 60px;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a1a1aa;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+      margin-top: 6px;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: #a1a1aa;
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    .grid-forms {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 920px) {
+      .grid-forms {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+      }
+    }
+
+    .card-pad {
+      padding: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Item Cards / Responsive List */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: rgba(8, 3, 5, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px;
+      transition: border-color 150ms ease;
+    }
+
+    .item-card:hover {
+      border-color: rgba(239, 68, 68, 0.38);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .item-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px 14px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .meta-k {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: #71717a;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .meta-v {
+      color: #e4e4e7;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .secret-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: #fff;
+      word-break: break-all;
+    }
+
+    /* Alert / Toast */
+    .alert-box {
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .alert-error {
+      background: rgba(153, 27, 27, 0.32);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+
+    .alert-success {
+      background: rgba(6, 78, 59, 0.35);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 16px;
+      left: 16px;
+      max-width: 400px;
+      margin-left: auto;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: rgba(16, 4, 8, 0.96);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: fadeUp 180ms ease;
+    }
+
+    .toast-item.success {
+      border-color: rgba(52, 211, 153, 0.6);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      padding: 22px;
+      animation: fadeUp 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #fff;
+      border-radius: 999px;
+      animation: spin 700ms linear infinite;
+      display: inline-block;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-bar .ra-input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .filter-bar .ra-select {
+      width: auto;
+      min-width: 140px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      color: #d4d4d8;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: #ef4444;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-candles"></canvas>
+
+  <div class="app-shell">
+    <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+    <section id="auth-screen" class="auth-container">
+      <div class="ra-glass auth-card">
+        <div class="logo-ring">
+          <img id="auth-logo-img" src="/assets/aistudio/IMG_20261205_160310_099_906302a1.jpg" alt="RA DRACO ADMIN Logo" onerror="this.style.display='none'" />
+        </div>
+        <div style="text-align:center; margin-bottom:20px;">
+          <h1 class="font-display" style="margin:0; font-size:30px; font-weight:800; color:#fff;">RA DRACO ADMIN</h1>
+          <p id="auth-subtitle" style="margin:4px 0 0; font-size:12px; color:#a1a1aa;">
+            Authorized Administrator Command Center
+          </p>
+        </div>
+
+        <div id="auth-error" class="alert-box alert-error hidden"></div>
+        <div id="auth-loading" style="text-align:center; padding:18px 0; color:#a1a1aa; font-size:13px;">
+          <span class="spinner"></span> Connecting to RA DRACO Backend...
+        </div>
+
+        <!-- First-Run Admin Bootstrap Form (Only shown if backend has no admin credential configured yet) -->
+        <form id="bootstrap-form" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="ra-glass-subtle" style="padding:10px 12px; font-size:12px; color:#fcd34d; border-color:rgba(245,158,11,0.35);">
+            Initial Setup: No administrator account is registered on this backend yet. Create your owner credentials below.
+          </div>
+          <div>
+            <label class="ra-label" for="boot-email">Admin Email or Username</label>
+            <input id="boot-email" class="ra-input" type="text" required autocomplete="username" placeholder="admin@radraco.pro" />
+          </div>
+          <div>
+            <label class="ra-label" for="boot-pass">Create Admin Password (min 8 chars)</label>
+            <div class="ra-input-wrap">
+              <input id="boot-pass" class="ra-input" type="password" required minlength="8" autocomplete="new-password" placeholder="Enter strong password" />
+              <button type="button" class="ra-eye-btn" data-toggle-pass="boot-pass" aria-label="Toggle password">👁</button>
+            </div>
+          </div>
+          <div>
+            <label class="ra-label" for="boot-confirm">Confirm Admin Password</label>
+            <div class="ra-input-wrap">
+              <input id="boot-confirm" class="ra-input" type="password" required minlength="8" autocomplete="new-password" placeholder="Repeat password" />
+              <button type="button" class="ra-eye-btn" data-toggle-pass="boot-confirm" aria-label="Toggle password">👁</button>
+            </div>
+          </div>
+          <button id="boot-submit" type="submit" class="ra-btn-3d-red" style="height:46px; font-size:14px; text-transform:uppercase; letter-spacing:0.06em;">
+            Initialize Admin Account
+          </button>
+        </form>
+
+        <!-- Standard Admin Login Form -->
+        <form id="login-form" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <label class="ra-label" for="login-email">Admin Email / Username</label>
+            <input id="login-email" class="ra-input" type="text" required autocomplete="username" placeholder="Enter admin email or username" />
+          </div>
+          <div>
+            <label class="ra-label" for="login-pass">Admin Password</label>
+            <div class="ra-input-wrap">
+              <input id="login-pass" class="ra-input" type="password" required autocomplete="current-password" placeholder="Enter admin password" />
+              <button type="button" class="ra-eye-btn" data-toggle-pass="login-pass" aria-label="Toggle password">👁</button>
+            </div>
+          </div>
+          <button id="login-submit" type="submit" class="ra-btn-3d-red" style="height:46px; font-size:14px; text-transform:uppercase; letter-spacing:0.06em;">
+            Sign In to Admin Panel
+          </button>
+        </form>
+
+        <!-- Configurable Backend Server URL (for standalone HTML / Android WebView APK deployment) -->
+        <div style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08);">
+          <button type="button" id="toggle-server-cfg" style="background:none; border:none; color:#a1a1aa; font-size:11px; cursor:pointer; padding:0; text-decoration:underline;">
+            Configure Backend Server URL
+          </button>
+          <div id="server-cfg-box" class="hidden" style="margin-top:10px; display:flex; gap:8px;">
+            <input id="api-base-input" class="ra-input font-mono-tabular" type="url" placeholder="https://your-backend-url.run.app" style="height:38px; font-size:12px;" />
+            <button type="button" id="save-api-base-btn" class="ra-btn-3d-dark ra-btn-sm">Connect</button>
+          </div>
+          <div id="api-base-display" class="font-mono-tabular" style="margin-top:6px; font-size:10px; color:#71717a; word-break:break-all;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN APPLICATION SHELL ==================== -->
+    <section id="admin-app" class="hidden" style="display:flex; flex-direction:column; min-height:100dvh;">
+      <header class="admin-header">
+        <div class="header-inner">
+          <div class="brand-group">
+            <img id="header-logo-img" class="brand-logo-sm" src="/assets/aistudio/IMG_20261205_160310_099_906302a1.jpg" alt="RA DRACO ADMIN" onerror="this.style.display='none'" />
+            <div style="min-width:0;">
+              <div class="font-display" style="font-size:20px; font-weight:800; color:#fff; line-height:1;">RA DRACO ADMIN</div>
+              <div id="admin-identity-label" class="font-mono-tabular" style="font-size:11px; color:#fca5a5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <div class="session-pill font-mono-tabular" title="Admin Session Expiration">
+              <span class="live-dot"></span>
+              <span id="session-countdown">Session Active</span>
+            </div>
+            <button type="button" id="refresh-all-btn" class="ra-btn-3d-dark ra-btn-sm">↻ Refresh</button>
+            <button type="button" id="open-admin-pass-btn" class="ra-btn-3d-dark ra-btn-sm">🔐 Admin Password</button>
+            <button type="button" id="logout-btn" class="ra-btn-danger">Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="admin-nav-wrap">
+        <nav class="admin-nav" role="tablist">
+          <button class="nav-tab active" data-tab="dashboard" type="button">📊 Dashboard</button>
+          <button class="nav-tab" data-tab="keys" type="button">🔑 Access Keys</button>
+          <button class="nav-tab" data-tab="passwords" type="button">🛡️ User Passwords</button>
+          <button class="nav-tab" data-tab="users" type="button">👥 Users</button>
+          <button class="nav-tab" data-tab="audit" type="button">📜 Audit Logs</button>
+        </nav>
+      </div>
+
+      <main class="main-container">
+        <div id="global-error" class="alert-box alert-error hidden"></div>
+
+        <!-- TAB 1: DASHBOARD -->
+        <div id="tab-dashboard" class="section-panel">
+          <div class="stats-grid" id="dashboard-stats-grid"></div>
+
+          <div class="grid-2">
+            <div class="ra-glass card-pad">
+              <div class="card-header">
+                <h2 class="card-title">⚡ Active Running Credentials</h2>
+                <span id="server-clock-badge" class="badge badge-neutral">Server Time: --</span>
+              </div>
+              <div id="running-credentials-list" class="item-list"></div>
+
+              <div class="ra-glass-subtle" style="margin-top:16px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:13px; font-weight:700; color:#fff;">Legacy Fallback Keys (DRACO-PRO)</div>
+                  <div style="font-size:11px; color:#a1a1aa;">Allow or restrict default built-in access keys on User Panel</div>
+                </div>
+                <button type="button" id="toggle-demo-keys-btn" class="ra-btn-3d-dark ra-btn-sm">Loading...</button>
+              </div>
+            </div>
+
+            <div class="ra-glass card-pad">
+              <div class="card-header">
+                <h2 class="card-title">🕒 Recently Registered Users</h2>
+                <button type="button" class="ra-btn-3d-dark ra-btn-sm" data-jump-tab="users">View All</button>
+              </div>
+              <div id="recent-users-list" class="item-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ACCESS KEY MANAGEMENT -->
+        <div id="tab-keys" class="section-panel hidden">
+          <div class="grid-forms">
+            <div class="ra-glass card-pad">
+              <div class="card-header">
+                <h2 class="card-title">➕ Generate Access Key</h2>
+              </div>
+              <form id="create-key-form" style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                  <label class="ra-label" for="key-label-input">Key Label / Client Name</label>
+                  <input id="key-label-input" class="ra-input" type="text" required maxlength="48" placeholder="e.g. VIP Trader - Rahim" />
+                </div>
+                <div>
+                  <label class="ra-label" for="key-custom-input">Custom Key (Optional — Auto-generated if blank)</label>
+                  <input id="key-custom-input" class="ra-input font-mono-tabular" type="text" maxlength="64" placeholder="Auto: RA-XXXX-XXXX-XXXX" />
+                </div>
+                <div>
+                  <label class="ra-label" for="key-expiry-preset">Expiration Duration</label>
+                  <select id="key-expiry-preset" class="ra-select">
+                    <option value="30">30 Days</option>
+                    <option value="7">7 Days</option>
+                    <option value="15">15 Days</option>
+                    <option value="90">90 Days</option>
+                    <option value="365">365 Days (1 Year)</option>
+                    <option value="unlimited">Unlimited (No Expiry)</option>
+                    <option value="custom">Custom Expiration Date</option>
+                  </select>
+                </div>
+                <div id="key-custom-date-wrap" class="hidden">
+                  <label class="ra-label" for="key-custom-date">Custom Expiration Date &amp; Time</label>
+                  <input id="key-custom-date" class="ra-input" type="datetime-local" />
+                </div>
+                <div>
+                  <label class="ra-label" for="key-assign-email">Assign to Gmail (Optional)</label>
+                  <input id="key-assign-email" class="ra-input" type="email" placeholder="user@gmail.com" />
+                </div>
+                <button type="submit" id="create-key-btn" class="ra-btn-3d-red" style="height:44px; font-size:13px;">
+                  Generate &amp; Save Access Key
+                </button>
+              </form>
+            </div>
+
+            <div class="ra-glass card-pad">
+              <div class="card-header">
+                <h2 class="card-title">🔑 Access Keys Registry</h2>
+                <span id="keys-count-badge" class="badge badge-neutral">0 Keys</span>
+              </div>
+              <div id="keys-list" class="item-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: USER PANEL PASSWORD & EXPIRATION MANAGEMENT -->
+        <div id="tab-passwords" class="section-panel hidden">
+          <div class="grid-forms">
+            <div class="ra-glass card-pad">
+              <div class="card-header">
+                <h2 class="card-title">🛡️ Set User Panel Password</h2>
+              </div>
+              <form id="create-password-form" style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                  <label class="ra-label" for="pwd-label-input">Password Plan Label</label>
+                  <input id="pwd-label-input" class="ra-input" type="text" required maxlength="64" placeholder="e.g. Monthly Access Pass (30D)" />
+                </div>
+                <div>
+                  <label class="ra-label" for="pwd-value-input">Access Password (Auto-generated if blank)</label>
+                  <div class="ra-input-wrap">
+                    <input id="pwd-value-input" class="ra-input font-mono-tabular" type="password" maxlength="128" placeholder="Leave blank to auto-generate" />
+                    <button type="button" class="ra-eye-btn" data-toggle-pass="pwd-value-input" aria-label="Toggle password">👁</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="ra-label" for="pwd-duration-select">Expiration Duration (Server Clock)</label>
+                  <select id="pwd-duration-select" class="ra-select">
+                    <option value="30" selected>30 Days</option>
+                    <option value="7">7 Days</option>
+                    <option value="15">15 Days</option>
+                    <option value="60">60 Days</option>
+                    <option value="90">90 Days</option>
+                    <option value="365">365 Days</option>
+                    <option value="unlimited">Unlimited</option>
+                    <option value="custom">Custom Expiration Date</option>
+                  </select>
+                </div>
+                <div id="pwd-custom-date-wrap" class="hidden">
+                  <label class="ra-label" for="pwd-custom-date">Custom Expiration Date &amp; Time</label>
+                  <input id="pwd-custom-date" class="ra-input" type="datetime-local" />
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="pwd-replace-prev" />
+                  <span>Revoke &amp; replace previous active passwords</span>
+                </label>
+                <button type="submit" id="create-pwd-btn" class="ra-btn-3d-red" style="height:44px; font-size:13px;">
+                  Create Access Password
+                </button>
+              </form>
+            </div>
+
+            <div class="ra-glass card-pad">
+              <div class="card-header">
+                <h2 class="card-title">⏳ User Panel Passwords &amp; Expiration</h2>
+                <span id="pwds-count-badge" class="badge badge-neutral">0 Passwords</span>
+              </div>
+              <div id="passwords-list" class="item-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: USER MANAGEMENT -->
+        <div id="tab-users" class="section-panel hidden">
+          <div class="ra-glass card-pad">
+            <div class="card-header">
+              <h2 class="card-title">👥 Registered User Accounts</h2>
+              <span id="users-count-badge" class="badge badge-neutral">0 Users</span>
+            </div>
+            <div class="filter-bar">
+              <input id="user-search-input" class="ra-input" type="search" placeholder="Search by Gmail, Name, or User ID..." />
+              <select id="user-status-filter" class="ra-select">
+                <option value="ALL">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="EXPIRED">Expired</option>
+                <option value="REVOKED">Revoked</option>
+              </select>
+            </div>
+            <div id="users-list" class="item-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5: AUDIT LOGS -->
+        <div id="tab-audit" class="section-panel hidden">
+          <div class="ra-glass card-pad">
+            <div class="card-header">
+              <h2 class="card-title">📜 Security &amp; Admin Audit Trail</h2>
+              <span id="audit-count-badge" class="badge badge-neutral">0 Events</span>
+            </div>
+            <div id="audit-list" class="item-list"></div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Generic Action / Edit Modal -->
+  <div id="action-modal" class="modal-backdrop hidden">
+    <div class="ra-glass modal-card">
+      <div class="card-header" style="margin-bottom:12px;">
+        <h3 id="modal-title" class="card-title" style="font-size:20px;">Action</h3>
+        <button type="button" id="modal-close-btn" class="ra-btn-3d-dark ra-btn-sm">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal for Destructive Actions -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="ra-glass modal-card" style="max-width:400px; text-align:center;">
+      <h3 id="confirm-title" class="font-display" style="margin:0; font-size:24px; color:#fff;">CONFIRM ACTION</h3>
+      <p id="confirm-message" style="font-size:13px; color:#d4d4d8; margin:10px 0 18px; line-height:1.5;"></p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" id="confirm-cancel-btn" class="ra-btn-3d-dark" style="flex:1; height:42px;">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="ra-btn-3d-red" style="flex:1; height:42px;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Token strictly stored in JS memory (never localStorage/sessionStorage)
+      let adminToken = null;
+      let adminSession = null;
+      let activeTab = 'dashboard';
+      let cachedKeys = [];
+      let cachedPasswords = [];
+      let cachedUsers = [];
+      let revealedSecrets = new Map();
+      let countdownTimer = null;
+
+      // Configurable Backend URL (auto-detects hosted origin or saved server URL for Android APK)
+      const SAVED_API_KEY = 'ra_draco_admin_api_base';
+      function getDefaultApiBase() {
+        const saved = localStorage.getItem(SAVED_API_KEY);
+        if (saved && /^https?:\/\//i.test(saved)) return saved.replace(/\/+$/, '');
+        if (window.location && /^https?:$/i.test(window.location.protocol)) {
+          return window.location.origin.replace(/\/+$/, '');
+        }
+        return 'https://ais-pre-fwe7ltfhtfb6xen3p42ubj-728250947253.asia-southeast1.run.app';
+      }
+      let apiBaseUrl = getDefaultApiBase();
+
+      const $ = (id) => document.getElementById(id);
+
+      function escHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDate(iso) {
+        if (!iso) return 'Unlimited';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return 'Invalid Date';
+        return d.toLocaleString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      }
+
+      function statusBadgeHtml(status) {
+        const st = String(status || 'ACTIVE').toUpperCase();
+        if (st === 'ACTIVE') return '<span class="badge badge-active">ACTIVE</span>';
+        if (st === 'INACTIVE') return '<span class="badge badge-inactive">INACTIVE</span>';
+        if (st === 'EXPIRED') return '<span class="badge badge-expired">EXPIRED</span>';
+        if (st === 'REVOKED') return '<span class="badge badge-revoked">REVOKED</span>';
+        return '<span class="badge badge-neutral">' + escHtml(st) + '</span>';
+      }
+
+      function toast(message, type = 'info') {
+        const stack = $('toast-stack');
+        const el = document.createElement('div');
+        el.className = 'toast-item' + (type === 'success' ? ' success' : '');
+        const span = document.createElement('span');
+        span.textContent = message;
+        const close = document.createElement('button');
+        close.textContent = '✕';
+        close.style.cssText = 'background:none;border:none;color:#a1a1aa;cursor:pointer;font-size:14px;';
+        close.onclick = () => el.remove();
+        el.appendChild(span);
+        el.appendChild(close);
+        stack.appendChild(el);
+        setTimeout(() => el.remove(), 4200);
+      }
+
+      function syncLogoUrls() {
+        const logoUrl = apiBaseUrl + '/assets/aistudio/IMG_20261205_160310_099_906302a1.jpg';
+        $('auth-logo-img').src = logoUrl;
+        $('header-logo-img').src = logoUrl;
+        $('api-base-display').textContent = 'Backend: ' + apiBaseUrl;
+        $('api-base-input').value = apiBaseUrl;
+      }
+
+      async function apiRequest(path, options = {}) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (adminToken) {
+          headers['Authorization'] = 'Bearer ' + adminToken;
+        }
+        const res = await fetch(apiBaseUrl + path, {
+          method: options.method || 'GET',
+          headers,
+          body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+        });
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
+        }
+        if (!res.ok) {
+          if ((res.status === 401 || res.status === 403) && adminToken && !path.startsWith('/api/admin/auth/login')) {
+            handleSessionExpired(data.error || 'Administrator session expired. Please sign in again.');
+          }
+          throw new Error(data.error || 'Request failed (HTTP ' + res.status + ')');
+        }
+        return data;
+      }
+
+      function handleSessionExpired(reason) {
+        adminToken = null;
+        adminSession = null;
+        revealedSecrets.clear();
+        if (countdownTimer) clearInterval(countdownTimer);
+        $('admin-app').classList.add('hidden');
+        $('auth-screen').classList.remove('hidden');
+        showAuthError(reason);
+        void checkAuthStatus();
+      }
+
+      function showAuthError(msg) {
+        const box = $('auth-error');
+        if (!msg) {
+          box.classList.add('hidden');
+          box.textContent = '';
+          return;
+        }
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function confirmDialog(title, message) {
+        return new Promise((resolve) => {
+          $('confirm-title').textContent = title;
+          $('confirm-message').textContent = message;
+          $('confirm-modal').classList.remove('hidden');
+          const cleanup = (val) => {
+            $('confirm-modal').classList.add('hidden');
+            $('confirm-ok-btn').onclick = null;
+            $('confirm-cancel-btn').onclick = null;
+            resolve(val);
+          };
+          $('confirm-ok-btn').onclick = () => cleanup(true);
+          $('confirm-cancel-btn').onclick = () => cleanup(false);
+        });
+      }
+
+      function openModal(title, bodyHtml) {
+        $('modal-title').textContent = title;
+        $('modal-body').innerHTML = bodyHtml;
+        $('action-modal').classList.remove('hidden');
+      }
+
+      function closeModal() {
+        $('action-modal').classList.add('hidden');
+        $('modal-body').innerHTML = '';
+      }
+
+      $('modal-close-btn').onclick = closeModal;
+
+      // Password eye toggles
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-pass]');
+        if (!btn) return;
+        const input = $(btn.getAttribute('data-toggle-pass'));
+        if (!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+
+      // Server URL configuration
+      $('toggle-server-cfg').onclick = () => {
+        $('server-cfg-box').classList.toggle('hidden');
+      };
+      $('save-api-base-btn').onclick = () => {
+        const raw = $('api-base-input').value.trim().replace(/\/+$/, '');
+        if (!/^https?:\/\/.+/i.test(raw)) {
+          showAuthError('Enter a valid http:// or https:// backend URL.');
+          return;
+        }
+        apiBaseUrl = raw;
+        localStorage.setItem(SAVED_API_KEY, raw);
+        syncLogoUrls();
+        showAuthError('');
+        toast('Backend server updated', 'success');
+        void checkAuthStatus();
+      };
+
+      async function checkAuthStatus() {
+        $('auth-loading').classList.remove('hidden');
+        $('bootstrap-form').classList.add('hidden');
+        $('login-form').classList.add('hidden');
+        showAuthError('');
+        try {
+          const status = await apiRequest('/api/admin/auth/status');
+          $('auth-loading').classList.add('hidden');
+          if (!status.bootstrapped) {
+            $('bootstrap-form').classList.remove('hidden');
+            $('auth-subtitle').textContent = 'First-Run Security Setup';
+          } else {
+            $('login-form').classList.remove('hidden');
+            $('auth-subtitle').textContent = 'Authorized Administrator Command Center';
+          }
+        } catch (err) {
+          $('auth-loading').classList.add('hidden');
+          $('login-form').classList.remove('hidden');
+          showAuthError('Unable to reach backend (' + err.message + '). Check Server URL below.');
+        }
+      }
+
+      function enterAdminApp(token, session) {
+        adminToken = token;
+        adminSession = session;
+        $('auth-screen').classList.add('hidden');
+        $('admin-app').classList.remove('hidden');
+        $('admin-identity-label').textContent = session.email || 'Administrator';
+        startSessionCountdown();
+        void refreshAllData();
+      }
+
+      function startSessionCountdown() {
+        if (countdownTimer) clearInterval(countdownTimer);
+        const update = () => {
+          if (!adminSession || !adminSession.expiresAt) {
+            $('session-countdown').textContent = 'Session Active';
+            return;
+          }
+          const diff = Date.parse(adminSession.expiresAt) - Date.now();
+          if (diff <= 0) {
+            handleSessionExpired('Admin session expired.');
+            return;
+          }
+          const hrs = Math.floor(diff / 3600000);
+          const mins = Math.floor((diff % 3600000) / 60000);
+          const secs = Math.floor((diff % 60000) / 1000);
+          $('session-countdown').textContent =
+            'Exp ' + String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        };
+        update();
+        countdownTimer = setInterval(update, 1000);
+      }
+
+      $('bootstrap-form').onsubmit = async (e) => {
+        e.preventDefault();
+        showAuthError('');
+        const email = $('boot-email').value.trim();
+        const password = $('boot-pass').value;
+        const confirmPassword = $('boot-confirm').value;
+        const btn = $('boot-submit');
+        btn.disabled = true;
+        try {
+          const res = await apiRequest('/api/admin/auth/bootstrap', {
+            method: 'POST',
+            body: { email, password, confirmPassword },
+          });
+          toast('Admin account created and signed in', 'success');
+          enterAdminApp(res.token, res.session);
+        } catch (err) {
+          showAuthError(err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      $('login-form').onsubmit = async (e) => {
+        e.preventDefault();
+        showAuthError('');
+        const email = $('login-email').value.trim();
+        const password = $('login-pass').value;
+        const btn = $('login-submit');
+        btn.disabled = true;
+        try {
+          const res = await apiRequest('/api/admin/auth/login', {
+            method: 'POST',
+            body: { email, password },
+          });
+          $('login-pass').value = '';
+          toast('Authenticated as Administrator', 'success');
+          enterAdminApp(res.token, res.session);
+        } catch (err) {
+          showAuthError(err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      $('logout-btn').onclick = async () => {
+        const ok = await confirmDialog('LOGOUT ADMIN SESSION', 'Sign out and invalidate your current administrator session?');
+        if (!ok) return;
+        try {
+          await apiRequest('/api/admin/auth/logout', { method: 'POST' });
+        } catch {
+          // ignore
+        }
+        handleSessionExpired('');
+        toast('Logged out securely', 'success');
+      };
+
+      // Navigation Tabs
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.nav-tab').forEach((el) => {
+          el.classList.toggle('active', el.getAttribute('data-tab') === tab);
+        });
+        ['dashboard', 'keys', 'passwords', 'users', 'audit'].forEach((t) => {
+          $('tab-' + t).classList.toggle('hidden', t !== tab);
+        });
+        if (tab === 'dashboard') void loadDashboard();
+        if (tab === 'keys') void loadKeys();
+        if (tab === 'passwords') void loadPasswords();
+        if (tab === 'users') void loadUsers();
+        if (tab === 'audit') void loadAuditLogs();
+      }
+
+      document.querySelectorAll('.nav-tab').forEach((el) => {
+        el.onclick = () => switchTab(el.getAttribute('data-tab'));
+      });
+      document.addEventListener('click', (e) => {
+        const jump = e.target.closest('[data-jump-tab]');
+        if (jump) switchTab(jump.getAttribute('data-jump-tab'));
+      });
+
+      $('refresh-all-btn').onclick = () => void refreshAllData();
+
+      async function refreshAllData() {
+        $('global-error').classList.add('hidden');
+        try {
+          await Promise.all([loadDashboard(), loadKeys(), loadPasswords(), loadUsers(), loadAuditLogs()]);
+          toast('Synced live backend records', 'success');
+        } catch (err) {
+          $('global-error').textContent = err.message;
+          $('global-error').classList.remove('hidden');
+        }
+      }
+
+      // ==================== DASHBOARD ====================
+      async function loadDashboard() {
+        const data = await apiRequest('/api/admin/dashboard');
+        const s = data.stats;
+        $('server-clock-badge').textContent = 'Server Time: ' + formatDate(data.serverTime);
+
+        const cards = [
+          { label: 'Total Users', val: s.totalUsers, sub: 'Registered Gmail accounts' },
+          { label: 'Active Users', val: s.activeUsers, sub: 'Currently authorized' },
+          { label: 'Inactive Users', val: s.inactiveUsers, sub: 'Disabled or revoked' },
+          { label: 'Expired Users', val: s.expiredUsers, sub: 'Past access deadline' },
+          { label: 'Total Access Keys', val: s.totalKeys, sub: 'Issued license keys' },
+          { label: 'Active Keys', val: s.activeKeys, sub: 'Running & valid' },
+          { label: 'Expired Keys', val: s.expiredKeys, sub: 'Requires renewal' },
+          { label: 'Active Passwords', val: s.activePasswords, sub: s.expiredPasswords + ' expired' },
+        ];
+
+        $('dashboard-stats-grid').innerHTML = cards
+          .map(
+            (c) =>
+              '<div class="ra-glass stat-card">' +
+              '<div class="stat-label">' + escHtml(c.label) + '</div>' +
+              '<div class="stat-value">' + escHtml(c.val) + '</div>' +
+              '<div class="stat-sub">' + escHtml(c.sub) + '</div>' +
+              '</div>',
+          )
+          .join('');
+
+        // Legacy demo keys toggle
+        const demoBtn = $('toggle-demo-keys-btn');
+        demoBtn.textContent = data.allowDefaultDemoKeys ? 'ENABLED (Click to Disable)' : 'DISABLED (Click to Enable)';
+        demoBtn.onclick = async () => {
+          const nextVal = !data.allowDefaultDemoKeys;
+          const ok = await confirmDialog(
+            nextVal ? 'ENABLE FALLBACK KEYS' : 'DISABLE FALLBACK KEYS',
+            nextVal
+              ? 'Re-enable built-in fallback keys (like DRACO-PRO) on the User Panel?'
+              : 'Disable built-in fallback keys? Only Admin-created Access Keys and Passwords will be accepted.',
+          );
+          if (!ok) return;
+          await apiRequest('/api/admin/settings', { method: 'PATCH', body: { allowDefaultDemoKeys: nextVal } });
+          toast('Fallback key policy updated', 'success');
+          void loadDashboard();
+        };
+
+        // Running credentials summary
+        const runList = $('running-credentials-list');
+        const combinedRunning = [
+          ...data.runningKeys.map((k) => ({ kind: 'KEY', ...k })),
+          ...data.runningPasswords.map((p) => ({ kind: 'PASSWORD', ...p })),
+        ];
+
+        if (combinedRunning.length === 0) {
+          runList.innerHTML =
+            '<div style="padding:14px; font-size:12px; color:#a1a1aa;">No custom active keys or access passwords created yet. Use the Access Keys or User Passwords tab to create one.</div>';
+        } else {
+          runList.innerHTML = combinedRunning
+            .slice(0, 6)
+            .map((item) => {
+              const revealed = revealedSecrets.get(item.kind + ':' + item.id);
+              return (
+                '<div class="item-card">' +
+                '<div class="item-top">' +
+                '<div>' +
+                '<div style="font-weight:700; color:#fff; font-size:13px;">' + escHtml(item.label) + '</div>' +
+                '<div style="font-size:11px; color:#a1a1aa;">' + escHtml(item.kind) + ' · ' +
+                (item.remainingDays === null ? 'Unlimited' : escHtml(item.remainingDays + ' day(s) left')) +
+                '</div>' +
+                '</div>' +
+                statusBadgeHtml(item.status) +
+                '</div>' +
+                '<div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+                '<div class="secret-box">' + escHtml(revealed || item.prefix) + '</div>' +
+                (item.canReveal
+                  ? '<button type="button" class="ra-btn-3d-dark ra-btn-sm" data-reveal-kind="' + escHtml(item.kind) + '" data-reveal-id="' + escHtml(item.id) + '">' +
+                    (revealed ? 'Hide' : '👁 Reveal') + '</button>'
+                  : '') +
+                '</div>' +
+                '</div>'
+              );
+            })
+            .join('');
+        }
+
+        // Recent Users
+        const recUsers = $('recent-users-list');
+        if (!data.recentUsers || data.recentUsers.length === 0) {
+          recUsers.innerHTML = '<div style="padding:14px; font-size:12px; color:#a1a1aa;">No registered users yet. Users appear automatically after Google sign-in.</div>';
+        } else {
+          recUsers.innerHTML = data.recentUsers
+            .map(
+              (u) =>
+                '<div class="item-card">' +
+                '<div class="item-top">' +
+                '<div style="min-width:0;">' +
+                '<div style="font-weight:700; color:#fff; font-size:13px; word-break:break-all;">' + escHtml(u.email) + '</div>' +
+                '<div style="font-size:11px; color:#a1a1aa;">Registered: ' + escHtml(formatDate(u.registeredAt)) + '</div>' +
+                '</div>' +
+                statusBadgeHtml(u.status) +
+                '</div>' +
+                '</div>',
+            )
+            .join('');
+        }
+      }
+
+      // Reveal handler (Dashboard + Keys + Passwords)
+      document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-reveal-kind]');
+        if (!btn) return;
+        const kind = btn.getAttribute('data-reveal-kind');
+        const id = btn.getAttribute('data-reveal-id');
+        const cacheKey = kind + ':' + id;
+        if (revealedSecrets.has(cacheKey)) {
+          revealedSecrets.delete(cacheKey);
+          if (activeTab === 'dashboard') void loadDashboard();
+          if (activeTab === 'keys') renderKeys();
+          if (activeTab === 'passwords') renderPasswords();
+          return;
+        }
+        btn.disabled = true;
+        try {
+          if (kind === 'KEY') {
+            const res = await apiRequest('/api/admin/keys/' + encodeURIComponent(id) + '/reveal', { method: 'POST' });
+            revealedSecrets.set(cacheKey, res.rawKey);
+          } else {
+            const res = await apiRequest('/api/admin/passwords/' + encodeURIComponent(id) + '/reveal', { method: 'POST' });
+            revealedSecrets.set(cacheKey, res.rawPassword);
+          }
+          if (activeTab === 'dashboard') void loadDashboard();
+          if (activeTab === 'keys') renderKeys();
+          if (activeTab === 'passwords') renderPasswords();
+        } catch (err) {
+          toast(err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // ==================== ACCESS KEYS ====================
+      $('key-expiry-preset').onchange = () => {
+        $('key-custom-date-wrap').classList.toggle('hidden', $('key-expiry-preset').value !== 'custom');
+      };
+
+      $('create-key-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const label = $('key-label-input').value.trim();
+        const customKey = $('key-custom-input').value.trim();
+        const preset = $('key-expiry-preset').value;
+        const assignEmail = $('key-assign-email').value.trim();
+
+        const payload = { label };
+        if (customKey) payload.customKey = customKey;
+        if (assignEmail) payload.assignEmail = assignEmail;
+        if (preset === 'custom') {
+          const dt = $('key-custom-date').value;
+          if (!dt) return toast('Select a custom expiration date & time.');
+          payload.customExpiresAt = new Date(dt).toISOString();
+        } else if (preset !== 'unlimited') {
+          payload.expiresInDays = Number(preset);
+        }
+
+        const btn = $('create-key-btn');
+        btn.disabled = true;
+        try {
+          const res = await apiRequest('/api/admin/keys', { method: 'POST', body: payload });
+          revealedSecrets.set('KEY:' + res.key.id, res.rawKey);
+          $('create-key-form').reset();
+          $('key-custom-date-wrap').classList.add('hidden');
+          toast('Access Key generated: ' + res.rawKey, 'success');
+          await loadKeys();
+        } catch (err) {
+          toast(err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      async function loadKeys() {
+        const res = await apiRequest('/api/admin/keys');
+        cachedKeys = res.keys || [];
+        $('keys-count-badge').textContent = cachedKeys.length + ' Keys';
+        renderKeys();
+      }
+
+      function renderKeys() {
+        const list = $('keys-list');
+        if (cachedKeys.length === 0) {
+          list.innerHTML = '<div style="padding:14px; font-size:12px; color:#a1a1aa;">No access keys generated yet.</div>';
+          return;
+        }
+        list.innerHTML = cachedKeys
+          .map((k) => {
+            const revealed = revealedSecrets.get('KEY:' + k.id);
+            return (
+              '<div class="item-card">' +
+              '<div class="item-top">' +
+              '<div>' +
+              '<div style="font-weight:700; color:#fff; font-size:14px;">' + escHtml(k.label) + '</div>' +
+              '<div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+              '<span class="secret-box">' + escHtml(revealed || k.prefix) + '</span>' +
+              (k.canReveal
+                ? '<button type="button" class="ra-btn-3d-dark ra-btn-sm" data-reveal-kind="KEY" data-reveal-id="' + escHtml(k.id) + '">' +
+                  (revealed ? 'Hide' : '👁 Reveal') + '</button>'
+                : '') +
+              (revealed
+                ? '<button type="button" class="ra-btn-3d-dark ra-btn-sm" data-copy-text="' + escHtml(revealed) + '">Copy</button>'
+                : '') +
+              '</div>' +
+              '</div>' +
+              statusBadgeHtml(k.status) +
+              '</div>' +
+              '<div class="item-meta">' +
+              '<div><span class="meta-k">Created</span><span class="meta-v">' + escHtml(formatDate(k.createdAt)) + '</span></div>' +
+              '<div><span class="meta-k">Expires</span><span class="meta-v">' + escHtml(formatDate(k.expiresAt)) +
+              (k.remainingDays !== null ? ' (' + escHtml(k.remainingDays) + 'd)' : '') + '</span></div>' +
+              '<div><span class="meta-k">Assigned Account</span><span class="meta-v">' + escHtml(k.boundEmail || 'Unassigned') + '</span></div>' +
+              '<div><span class="meta-k">Last Used</span><span class="meta-v">' + escHtml(k.lastUsedAt ? formatDate(k.lastUsedAt) : 'Never') + '</span></div>' +
+              '</div>' +
+              '<div class="item-actions">' +
+              '<button type="button" class="ra-btn-3d-dark ra-btn-sm" data-edit-key="' + escHtml(k.id) + '">Edit / Change Key</button>' +
+              (!k.revoked
+                ? '<button type="button" class="ra-btn-3d-dark ra-btn-sm" data-toggle-key="' + escHtml(k.id) + '" data-next-active="' + (!k.active) + '">' +
+                  (k.active ? 'Deactivate' : 'Activate') + '</button>'
+                : '') +
+              (!k.revoked
+                ? '<button type="button" class="ra-btn-danger" data-revoke-key="' + escHtml(k.id) + '">Revoke</button>'
+                : '') +
+              '<button type="button" class="ra-btn-danger" data-delete-key="' + escHtml(k.id) + '">Delete</button>' +
+              '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      document.addEventListener('click', async (e) => {
+        const copyBtn = e.target.closest('[data-copy-text]');
+        if (copyBtn) {
+          try {
+            await navigator.clipboard.writeText(copyBtn.getAttribute('data-copy-text'));
+            toast('Copied to clipboard', 'success');
+          } catch {
+            toast('Copy blocked by browser');
+          }
+          return;
+        }
+
+        const toggleKeyBtn = e.target.closest('[data-toggle-key]');
+        if (toggleKeyBtn) {
+          const id = toggleKeyBtn.getAttribute('data-toggle-key');
+          const nextActive = toggleKeyBtn.getAttribute('data-next-active') === 'true';
+          try {
+            await apiRequest('/api/admin/keys/' + encodeURIComponent(id), {
+              method: 'PATCH',
+              body: { active: nextActive },
+            });
+            toast('Access key ' + (nextActive ? 'activated' : 'deactivated'), 'success');
+            await loadKeys();
+          } catch (err) {
+            toast(err.message);
+          }
+          return;
+        }
+
+        const revokeKeyBtn = e.target.closest('[data-revoke-key]');
+        if (revokeKeyBtn) {
+          const id = revokeKeyBtn.getAttribute('data-revoke-key');
+          const ok = await confirmDialog('REVOKE ACCESS KEY', 'Revoking this key immediately disconnects any user using it. Continue?');
+          if (!ok) return;
+          try {
+            await apiRequest('/api/admin/keys/' + encodeURIComponent(id), {
+              method: 'PATCH',
+              body: { revoke: true },
+            });
+            toast('Access key revoked', 'success');
+            await loadKeys();
+          } catch (err) {
+            toast(err.message);
+          }
+          return;
+        }
+
+        const delKeyBtn = e.target.closest('[data-delete-key]');
+        if (delKeyBtn) {
+          const id = delKeyBtn.getAttribute('data-delete-key');
+          const ok = await confirmDialog('DELETE ACCESS KEY', 'Permanently delete this access key record? This cannot be undone.');
+          if (!ok) return;
+          try {
+            await apiRequest('/api/admin/keys/' + encodeURIComponent(id), { method: 'DELETE' });
+            toast('Access key deleted', 'success');
+            await loadKeys();
+          } catch (err) {
+            toast(err.message);
+          }
+          return;
+        }
+
+        const editKeyBtn = e.target.closest('[data-edit-key]');
+        if (editKeyBtn) {
+          const id = editKeyBtn.getAttribute('data-edit-key');
+          const k = cachedKeys.find((x) => x.id === id);
+          if (!k) return;
+          openModal(
+            'Edit Access Key',
+            '<form id="edit-key-modal-form" style="display:flex;flex-direction:column;gap:12px;">' +
+            '<div><label class="ra-label">Label</label><input id="ek-label" class="ra-input" value="' + escHtml(k.label) + '" required /></div>' +
+            '<div><label class="ra-label">Change Key Value (Leave blank to keep current)</label><input id="ek-newkey" class="ra-input font-mono-tabular" placeholder="Enter new key value (min 6 chars)" /></div>' +
+            '<div><label class="ra-label">Assign / Bind Gmail (Empty to unbind)</label><input id="ek-email" class="ra-input" type="email" value="' + escHtml(k.boundEmail || '') + '" placeholder="user@gmail.com" /></div>' +
+            '<div><label class="ra-label">Reset Expiration (Days, blank = keep current, 0 = Unlimited)</label><input id="ek-days" class="ra-input" type="number" min="0" placeholder="e.g. 30" /></div>' +
+            '<button type="submit" class="ra-btn-3d-red" style="height:42px;">Save Key Changes</button>' +
+            '</form>',
+          );
+          $('edit-key-modal-form').onsubmit = async (ev) => {
+            ev.preventDefault();
+            const body = {
+              label: $('ek-label').value.trim(),
+              assignEmail: $('ek-email').value.trim() || null,
+            };
+            const nk = $('ek-newkey').value.trim();
+            if (nk) body.newKey = nk;
+            const daysVal = $('ek-days').value.trim();
+            if (daysVal !== '') {
+              body.expiresInDays = Number(daysVal) <= 0 ? null : Number(daysVal);
+            }
+            try {
+              const res = await apiRequest('/api/admin/keys/' + encodeURIComponent(id), { method: 'PATCH', body });
+              if (res.rawKey) revealedSecrets.set('KEY:' + id, res.rawKey);
+              closeModal();
+              toast('Access key updated', 'success');
+              await loadKeys();
+            } catch (err) {
+              toast(err.message);
+            }
+          };
+        }
+      });
+
+      // ==================== USER PANEL ACCESS PASSWORDS ====================
+      $('pwd-duration-select').onchange = () => {
+        $('pwd-custom-date-wrap').classList.toggle('hidden', $('pwd-duration-select').value !== 'custom');
+      };
+
+      $('create-password-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const label = $('pwd-label-input').value.trim();
+        const password = $('pwd-value-input').value.trim();
+        const dur = $('pwd-duration-select').value;
+        const replacePrevious = $('pwd-replace-prev').checked;
+
+        const body = { label, replacePrevious };
+        if (password) body.password = password;
+        if (dur === 'unlimited') {
+          body.neverExpires = true;
+        } else if (dur === 'custom') {
+          const dt = $('pwd-custom-date').value;
+          if (!dt) return toast('Choose a custom expiration date.');
+          body.customExpiresAt = new Date(dt).toISOString();
+        } else {
+          body.durationDays = Number(dur);
+        }
+
+        const btn = $('create-pwd-btn');
+        btn.disabled = true;
+        try {
+          const res = await apiRequest('/api/admin/passwords', { method: 'POST', body });
+          revealedSecrets.set('PASSWORD:' + res.password.id, res.rawPassword);
+          $('create-password-form').reset();
+          $('pwd-custom-date-wrap').classList.add('hidden');
+          toast('User Panel Password created: ' + res.rawPassword, 'success');
+          await loadPasswords();
+        } catch (err) {
+          toast(err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      async function loadPasswords() {
+        const res = await apiRequest('/api/admin/passwords');
+        cachedPasswords = res.passwords || [];
+        $('pwds-count-badge').textContent = cachedPasswords.length + ' Passwords';
+        renderPasswords();
+      }
+
+      function renderPasswords() {
+        const list = $('passwords-list');
+        if (cachedPasswords.length === 0) {
+          list.innerHTML = '<div style="padding:14px; font-size:12px; color:#a1a1aa;">No User Panel access passwords created yet. Create a timed password (e.g. 30 Days) on the left.</div>';
+          return;
+        }
+        list.innerHTML = cachedPasswords
+          .map((p) => {
+            const revealed = revealedSecrets.get('PASSWORD:' + p.id);
+            const remText = p.remainingDays === null ? 'Unlimited' : p.remainingDays <= 0 ? 'Expired' : p.remainingDays + ' day(s) remaining';
+            return (
+              '<div class="item-card">' +
+              '<div class="item-top">' +
+              '<div>' +
+              '<div style="font-weight:700; color:#fff; font-size:14px;">' + escHtml(p.label) + '</div>' +
+              '<div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+              '<span class="secret-box">' + escHtml(revealed || p.prefix) + '</span>' +
+              (p.canReveal
+                ? '<button type="button" class="ra-btn-3d-dark ra-btn-sm" data-reveal-kind="PASSWORD" data-reveal-id="' + escHtml(p.id) + '">' +
+                  (revealed ? 'Hide' : '👁 Reveal') + '</button>'
+                : '') +
+              (revealed
+                ? '<button type="button" class="ra-btn-3d-dark ra-btn-sm" data-copy-text="' + escHtml(revealed) + '">Copy</button>'
+                : '') +
+              '</div>' +
+              '</div>' +
+              statusBadgeHtml(p.status) +
+              '</div>' +
+              '<div class="item-meta">' +
+              '<div><span class="meta-k">Created Date</span><span class="meta-v">' + escHtml(formatDate(p.createdAt)) + '</span></div>' +
+              '<div><span class="meta-k">Expiration Date</span><span class="meta-v">' + escHtml(formatDate(p.expiresAt)) + '</span></div>' +
+              '<div><span class="meta-k">Remaining Days</span><span class="meta-v">' + escHtml(remText) + '</span></div>' +
+              '<div><span class="meta-k">Usage Count</span><span class="meta-v">' + escHtml(p.usageCount) + ' login(s)</span></div>' +
+              '</div>' +
+              '<div class="item-actions">' +
+              '<button type="button" class="ra-btn-3d-dark ra-btn-sm" data-edit-pwd="' + escHtml(p.id) + '">Change / Extend</button>' +
+              (!p.revoked
+                ? '<button type="button" class="ra-btn-3d-dark ra-btn-sm" data-toggle-pwd="' + escHtml(p.id) + '" data-next-active="' + (!p.active) + '">' +
+                  (p.active ? 'Deactivate' : 'Activate') + '</button>'
+                : '') +
+              (!p.revoked
+                ? '<button type="button" class="ra-btn-danger" data-revoke-pwd="' + escHtml(p.id) + '">Revoke</button>'
+                : '') +
+              '<button type="button" class="ra-btn-danger" data-delete-pwd="' + escHtml(p.id) + '">Delete</button>' +
+              '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      document.addEventListener('click', async (e) => {
+        const togglePwd = e.target.closest('[data-toggle-pwd]');
+        if (togglePwd) {
+          const id = togglePwd.getAttribute('data-toggle-pwd');
+          const nextActive = togglePwd.getAttribute('data-next-active') === 'true';
+          try {
+            await apiRequest('/api/admin/passwords/' + encodeURIComponent(id), {
+              method: 'PATCH',
+              body: { active: nextActive },
+            });
+            toast('Access password ' + (nextActive ? 'activated' : 'deactivated'), 'success');
+            await loadPasswords();
+          } catch (err) {
+            toast(err.message);
+          }
+          return;
+        }
+
+        const revokePwd = e.target.closest('[data-revoke-pwd]');
+        if (revokePwd) {
+          const id = revokePwd.getAttribute('data-revoke-pwd');
+          const ok = await confirmDialog('REVOKE ACCESS PASSWORD', 'Revoking this password immediately blocks User Panel login & active sessions using it.');
+          if (!ok) return;
+          try {
+            await apiRequest('/api/admin/passwords/' + encodeURIComponent(id), {
+              method: 'PATCH',
+              body: { revoke: true },
+            });
+            toast('Access password revoked', 'success');
+            await loadPasswords();
+          } catch (err) {
+            toast(err.message);
+          }
+          return;
+        }
+
+        const delPwd = e.target.closest('[data-delete-pwd]');
+        if (delPwd) {
+          const id = delPwd.getAttribute('data-delete-pwd');
+          const ok = await confirmDialog('DELETE ACCESS PASSWORD', 'Delete this password record permanently?');
+          if (!ok) return;
+          try {
+            await apiRequest('/api/admin/passwords/' + encodeURIComponent(id), { method: 'DELETE' });
+            toast('Access password deleted', 'success');
+            await loadPasswords();
+          } catch (err) {
+            toast(err.message);
+          }
+          return;
+        }
+
+        const editPwd = e.target.closest('[data-edit-pwd]');
+        if (editPwd) {
+          const id = editPwd.getAttribute('data-edit-pwd');
+          const p = cachedPasswords.find((x) => x.id === id);
+          if (!p) return;
+          openModal(
+            'Update User Panel Password',
+            '<form id="edit-pwd-modal-form" style="display:flex;flex-direction:column;gap:12px;">' +
+            '<div><label class="ra-label">Label</label><input id="ep-label" class="ra-input" value="' + escHtml(p.label) + '" required /></div>' +
+            '<div><label class="ra-label">New Password Value (Leave blank to keep current)</label><input id="ep-newval" class="ra-input font-mono-tabular" placeholder="Enter new password" /></div>' +
+            '<div><label class="ra-label">New Duration (Days from now, 0 = Unlimited, blank = Keep)</label><input id="ep-days" class="ra-input" type="number" min="0" placeholder="e.g. 30" /></div>' +
+            '<button type="submit" class="ra-btn-3d-red" style="height:42px;">Update Password</button>' +
+            '</form>',
+          );
+          $('edit-pwd-modal-form').onsubmit = async (ev) => {
+            ev.preventDefault();
+            const body = { label: $('ep-label').value.trim() };
+            const nv = $('ep-newval').value.trim();
+            if (nv) body.newPassword = nv;
+            const dVal = $('ep-days').value.trim();
+            if (dVal !== '') {
+              if (Number(dVal) <= 0) body.neverExpires = true;
+              else body.durationDays = Number(dVal);
+            }
+            try {
+              const res = await apiRequest('/api/admin/passwords/' + encodeURIComponent(id), { method: 'PATCH', body });
+              if (res.rawPassword) revealedSecrets.set('PASSWORD:' + id, res.rawPassword);
+              closeModal();
+              toast('Access password updated', 'success');
+              await loadPasswords();
+            } catch (err) {
+              toast(err.message);
+            }
+          };
+        }
+      });
+
+      // ==================== USER MANAGEMENT ====================
+      $('user-search-input').oninput = () => void loadUsers();
+      $('user-status-filter').onchange = () => void loadUsers();
+
+      async function loadUsers() {
+        const q = encodeURIComponent($('user-search-input').value.trim());
+        const st = encodeURIComponent($('user-status-filter').value);
+        const res = await apiRequest('/api/admin/users?q=' + q + '&status=' + st);
+        cachedUsers = res.users || [];
+        $('users-count-badge').textContent = cachedUsers.length + ' Users';
+        renderUsers();
+      }
+
+      function renderUsers() {
+        const list = $('users-list');
+        if (cachedUsers.length === 0) {
+          list.innerHTML = '<div style="padding:14px; font-size:12px; color:#a1a1aa;">No matching user accounts found.</div>';
+          return;
+        }
+        list.innerHTML = cachedUsers
+          .map(
+            (u) =>
+              '<div class="item-card">' +
+              '<div class="item-top">' +
+              '<div style="min-width:0;">' +
+              '<div style="font-weight:700; color:#fff; font-size:14px; word-break:break-all;">' + escHtml(u.email) + '</div>' +
+              '<div class="font-mono-tabular" style="font-size:11px; color:#71717a; word-break:break-all;">ID: ' + escHtml(u.id) + '</div>' +
+              '</div>' +
+              statusBadgeHtml(u.computedStatus) +
+              '</div>' +
+              '<div class="item-meta">' +
+              '<div><span class="meta-k">Name</span><span class="meta-v">' + escHtml(u.name || 'Trader') + '</span></div>' +
+              '<div><span class="meta-k">Registered</span><span class="meta-v">' + escHtml(formatDate(u.registeredAt)) + '</span></div>' +
+              '<div><span class="meta-k">Last Login</span><span class="meta-v">' + escHtml(u.lastLoginAt ? formatDate(u.lastLoginAt) : 'Not completed') + '</span></div>' +
+              '<div><span class="meta-k">Access Key</span><span class="meta-v">' + escHtml(u.assignedKeyLabel || 'None') + ' (' + escHtml(u.keyStatus) + ')</span></div>' +
+              '<div><span class="meta-k">Expiration</span><span class="meta-v">' + escHtml(formatDate(u.accessExpiresAt)) +
+              (u.remainingDays !== null ? ' (' + escHtml(u.remainingDays) + 'd)' : '') + '</span></div>' +
+              '<div><span class="meta-k">Private Signals</span><span class="meta-v">' + escHtml(u.signalCount) + ' record(s)</span></div>' +
+              '</div>' +
+              '<div class="item-actions">' +
+              '<button type="button" class="ra-btn-3d-dark ra-btn-sm" data-manage-user="' + escHtml(u.id) + '">Assign Key / Expiry</button>' +
+              (u.computedStatus !== 'ACTIVE'
+                ? '<button type="button" class="ra-btn-emerald" data-set-user-status="' + escHtml(u.id) + '" data-status="ACTIVE">Activate</button>'
+                : '<button type="button" class="ra-btn-3d-dark ra-btn-sm" data-set-user-status="' + escHtml(u.id) + '" data-status="INACTIVE">Deactivate</button>') +
+              (u.computedStatus !== 'REVOKED'
+                ? '<button type="button" class="ra-btn-danger" data-set-user-status="' + escHtml(u.id) + '" data-status="REVOKED">Revoke Access</button>'
+                : '') +
+              '</div>' +
+              '</div>',
+          )
+          .join('');
+      }
+
+      document.addEventListener('click', async (e) => {
+        const stBtn = e.target.closest('[data-set-user-status]');
+        if (stBtn) {
+          const userId = stBtn.getAttribute('data-set-user-status');
+          const nextStatus = stBtn.getAttribute('data-status');
+          if (nextStatus === 'REVOKED' || nextStatus === 'INACTIVE') {
+            const ok = await confirmDialog(
+              nextStatus === 'REVOKED' ? 'REVOKE USER ACCESS' : 'DEACTIVATE USER',
+              'Are you sure you want to set this user account to ' + nextStatus + '? Active sessions will be blocked.',
+            );
+            if (!ok) return;
+          }
+          try {
+            await apiRequest('/api/admin/users/' + encodeURIComponent(userId), {
+              method: 'PATCH',
+              body: { status: nextStatus },
+            });
+            toast('User status updated to ' + nextStatus, 'success');
+            await loadUsers();
+            void loadDashboard();
+          } catch (err) {
+            toast(err.message);
+          }
+          return;
+        }
+
+        const manageBtn = e.target.closest('[data-manage-user]');
+        if (manageBtn) {
+          const userId = manageBtn.getAttribute('data-manage-user');
+          const u = cachedUsers.find((x) => x.id === userId);
+          if (!u) return;
+          const keyOpts = cachedKeys
+            .filter((k) => !k.revoked)
+            .map(
+              (k) =>
+                '<option value="' + escHtml(k.id) + '"' + (u.assignedKeyId === k.id ? ' selected' : '') + '>' +
+                escHtml(k.label + ' (' + k.prefix + ')') + '</option>',
+            )
+            .join('');
+
+          openModal(
+            'Manage User Access',
+            '<form id="manage-user-modal-form" style="display:flex;flex-direction:column;gap:12px;">' +
+            '<div class="ra-glass-subtle" style="padding:10px 12px; font-size:12px;">' +
+            '<div style="color:#fff;font-weight:700;">' + escHtml(u.email) + '</div>' +
+            '<div class="font-mono-tabular" style="color:#a1a1aa;font-size:11px;">ID: ' + escHtml(u.id) + '</div>' +
+            '</div>' +
+            '<div><label class="ra-label">Account Status</label>' +
+            '<select id="mu-status" class="ra-select">' +
+            '<option value="ACTIVE"' + (u.status === 'ACTIVE' ? ' selected' : '') + '>ACTIVE</option>' +
+            '<option value="INACTIVE"' + (u.status === 'INACTIVE' ? ' selected' : '') + '>INACTIVE</option>' +
+            '<option value="REVOKED"' + (u.status === 'REVOKED' ? ' selected' : '') + '>REVOKED</option>' +
+            '</select></div>' +
+            '<div><label class="ra-label">Assign Access Key</label>' +
+            '<select id="mu-key" class="ra-select"><option value="">-- No Specific Key Assigned --</option>' + keyOpts + '</select></div>' +
+            '<div><label class="ra-label">Set Access Duration (Days from now, 0 = Unlimited, blank = Keep)</label>' +
+            '<input id="mu-days" class="ra-input" type="number" min="0" placeholder="e.g. 30" /></div>' +
+            '<button type="submit" class="ra-btn-3d-red" style="height:42px;">Save User Access</button>' +
+            '</form>',
+          );
+
+          $('manage-user-modal-form').onsubmit = async (ev) => {
+            ev.preventDefault();
+            const body = {
+              status: $('mu-status').value,
+              assignKeyId: $('mu-key').value || null,
+            };
+            const dVal = $('mu-days').value.trim();
+            if (dVal !== '') {
+              body.expiresInDays = Number(dVal) <= 0 ? null : Number(dVal);
+            }
+            try {
+              await apiRequest('/api/admin/users/' + encodeURIComponent(userId), { method: 'PATCH', body });
+              closeModal();
+              toast('User account updated', 'success');
+              await loadUsers();
+              void loadDashboard();
+            } catch (err) {
+              toast(err.message);
+            }
+          };
+        }
+      });
+
+      // ==================== AUDIT LOGS ====================
+      async function loadAuditLogs() {
+        const res = await apiRequest('/api/admin/audit-logs');
+        const logs = res.logs || [];
+        $('audit-count-badge').textContent = logs.length + ' Events';
+        const list = $('audit-list');
+        if (logs.length === 0) {
+          list.innerHTML = '<div style="padding:14px; font-size:12px; color:#a1a1aa;">No audit logs recorded yet.</div>';
+          return;
+        }
+        list.innerHTML = logs
+          .map(
+            (l) =>
+              '<div class="item-card">' +
+              '<div class="item-top">' +
+              '<div>' +
+              '<span class="badge badge-neutral" style="margin-right:8px;">' + escHtml(l.action) + '</span>' +
+              '<span style="font-size:13px; color:#fff; font-weight:600;">' + escHtml(l.summary) + '</span>' +
+              '</div>' +
+              '<span class="font-mono-tabular" style="font-size:11px; color:#a1a1aa;">' + escHtml(formatDate(l.createdAt)) + '</span>' +
+              '</div>' +
+              '<div style="margin-top:6px; font-size:11px; color:#71717a;" class="font-mono-tabular">' +
+              'Actor: ' + escHtml(l.actorEmail) + (l.ip ? ' · IP: ' + escHtml(l.ip) : '') +
+              '</div>' +
+              '</div>',
+          )
+          .join('');
+      }
+
+      // ==================== CHANGE ADMIN PASSWORD ====================
+      $('open-admin-pass-btn').onclick = () => {
+        openModal(
+          'Change Admin Login Password',
+          '<form id="change-admin-pwd-form" style="display:flex;flex-direction:column;gap:12px;">' +
+          '<div style="font-size:12px;color:#a1a1aa;">Updates the Administrator login credential (separate from User Panel access keys).</div>' +
+          '<div><label class="ra-label">Current Admin Password</label>' +
+          '<div class="ra-input-wrap"><input id="cap-cur" class="ra-input" type="password" required /><button type="button" class="ra-eye-btn" data-toggle-pass="cap-cur">👁</button></div></div>' +
+          '<div><label class="ra-label">New Admin Password (min 8 chars)</label>' +
+          '<div class="ra-input-wrap"><input id="cap-new" class="ra-input" type="password" required minlength="8" /><button type="button" class="ra-eye-btn" data-toggle-pass="cap-new">👁</button></div></div>' +
+          '<div><label class="ra-label">Confirm New Password</label>' +
+          '<div class="ra-input-wrap"><input id="cap-conf" class="ra-input" type="password" required minlength="8" /><button type="button" class="ra-eye-btn" data-toggle-pass="cap-conf">👁</button></div></div>' +
+          '<button type="submit" class="ra-btn-3d-red" style="height:42px;">Update Admin Password</button>' +
+          '</form>',
+        );
+
+        $('change-admin-pwd-form').onsubmit = async (ev) => {
+          ev.preventDefault();
+          try {
+            const res = await apiRequest('/api/admin/auth/change-password', {
+              method: 'POST',
+              body: {
+                currentPassword: $('cap-cur').value,
+                newPassword: $('cap-new').value,
+                confirmPassword: $('cap-conf').value,
+              },
+            });
+            if (res.token) {
+              adminToken = res.token;
+              adminSession = res.session;
+              startSessionCountdown();
+            }
+            closeModal();
+            toast('Administrator password updated cleanly', 'success');
+          } catch (err) {
+            toast(err.message);
+          }
+        };
+      };
+
+      // ==================== AMBIENT CANDLESTICK CANVAS ====================
+      function initCandlestickBackdrop() {
+        const canvas = $('bg-candles');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        let width = (canvas.width = window.innerWidth);
+        let height = (canvas.height = window.innerHeight);
+        window.addEventListener('resize', () => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        });
+        const count = 28;
+        const bars = Array.from({ length: count }, (_, i) => ({
+          xRatio: (i + 0.5) / count,
+          y: 0.35 + Math.random() * 0.35,
+          h: 0.04 + Math.random() * 0.14,
+          bull: Math.random() > 0.45,
+          speed: 0.0004 + Math.random() * 0.0006,
+          phase: Math.random() * Math.PI * 2,
+        }));
+        function frame(t) {
+          ctx.clearRect(0, 0, width, height);
+          for (const b of bars) {
+            const x = b.xRatio * width;
+            const osc = Math.sin(t * b.speed + b.phase) * 26;
+            const topY = b.y * height + osc;
+            const bodyH = b.h * height;
+            ctx.strokeStyle = b.bull ? 'rgba(239,68,68,0.22)' : 'rgba(153,27,27,0.24)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x, topY - 18);
+            ctx.lineTo(x, topY + bodyH + 18);
+            ctx.stroke();
+            ctx.fillStyle = b.bull ? 'rgba(239,68,68,0.16)' : 'rgba(127,29,29,0.22)';
+            ctx.fillRect(x - 5, topY, 10, bodyH);
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      // Initialize app
+      syncLogoUrls();
+      initCandlestickBackdrop();
+      void checkAuthStatus();
+    })();
+  </script>
+</body>
+</html>
